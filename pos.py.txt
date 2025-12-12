@@ -1,0 +1,88 @@
+from database import get_all_products
+from inventory import reduce_stock, show_inventory
+
+cart = {}
+
+def show_menu():
+    print("\n=== POS SYSTEM ===")
+    print("1. View Products")
+    print("2. Add Item to Cart")
+    print("3. View Cart")
+    print("4. Checkout")
+    print("5. Exit")
+
+def view_products():
+    products = get_all_products()
+    print("\nAVAILABLE PRODUCTS:")
+    for p in products:
+        print(f"{p[0]}. {p[1]} — €{p[2]} — Stock: {p[3]}")
+
+def add_to_cart():
+    try:
+        product_id = int(input("Enter product ID to add: "))
+        quantity = int(input("Enter quantity: "))
+        products = get_all_products()
+
+        for p in products:
+            if p[0] == product_id:
+                name, price, stock = p[1], p[2], p[3]
+
+                if quantity <= stock:
+                    cart[product_id] = cart.get(product_id, 0) + quantity
+                    print(f"Added {quantity} x {name} to cart.")
+                else:
+                    print("Not enough stock available.")
+                return
+        print("Invalid product ID.")
+    except:
+        print("Invalid input.")
+
+def view_cart():
+    print("\n=== CART ===")
+    if not cart:
+        print("Cart is empty.")
+        return
+
+    products = get_all_products()
+    total = 0
+
+    for product_id, qty in cart.items():
+        for p in products:
+            if p[0] == product_id:
+                name, price = p[1], p[2]
+                cost = price * qty
+                total += cost
+                print(f"{name} — {qty} x €{price} = €{cost}")
+
+    print(f"\nTOTAL: €{total}")
+
+def checkout():
+    print("\n=== CHECKOUT ===")
+    products = get_all_products()
+
+    for product_id, qty in cart.items():
+        reduce_stock(product_id, qty)
+
+    print("Purchase complete. Inventory updated.")
+    cart.clear()
+
+def main():
+    while True:
+        show_menu()
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            view_products()
+        elif choice == "2":
+            add_to_cart()
+        elif choice == "3":
+            view_cart()
+        elif choice == "4":
+            checkout()
+        elif choice == "5":
+            break
+        else:
+            print("Invalid selection. Try again.")
+
+if __name__ == "__main__":
+    main()

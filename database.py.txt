@@ -1,0 +1,65 @@
+import sqlite3
+import os
+
+DB_PATH = "data/products.db"
+
+def connect_db():
+    os.makedirs("data", exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    return conn
+
+def initialize_database():
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            price REAL NOT NULL,
+            stock INTEGER NOT NULL
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+def seed_products():
+    products = [
+        ("Milk", 1.20, 30),
+        ("Bread", 0.99, 25),
+        ("Eggs (12 pack)", 2.50, 40),
+        ("Apple", 0.50, 100),
+        ("Rice (1kg)", 1.80, 20),
+    ]
+
+    conn = connect_db()
+    cursor = conn.cursor()
+
+    cursor.executemany("""
+        INSERT INTO products (name, price, stock)
+        VALUES (?, ?, ?)
+    """, products)
+
+    conn.commit()
+    conn.close()
+
+def get_all_products():
+    conn = connect_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM products")
+    data = cursor.fetchall()
+    conn.close()
+    return data
+
+def update_stock(product_id, new_stock):
+    conn = connect_db()
+    cursor = conn.cursor()
+    cursor.execute("UPDATE products SET stock = ? WHERE id = ?", (new_stock, product_id))
+    conn.commit()
+    conn.close()
+
+if __name__ == "__main__":
+    initialize_database()
+    seed_products()
+    print("Database initialized and products added.")
